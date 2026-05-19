@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# build output
+.next/
+out/
+build/
+
+# environment — never commit real secrets
+.env
+.env.local
+.env.*.local
+
+# keep the example template
+!.env.example
+
+# prisma generated
+prisma/generated/
+
+# misc
+.DS_Store
+*.pem
+.vercel
+*.tsbuildinfo
+next-env.d.ts

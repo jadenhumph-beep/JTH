@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  role           Role      @default(EMPLOYEE)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  employee       Employee?
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+model Employee {
+  id               String           @id @default(cuid())
+  userId           String           @unique
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeCode     String           @unique
+  firstName        String
+  lastName         String
+  email            String
+  phone            String?
+  department       String
+  jobTitle         String
+  managerName      String?
+  employmentStatus EmploymentStatus @default(ACTIVE)
+  hireDate         DateTime
+  payType          PayType          @default(HOURLY)
+  address          String?
+  emergencyContact String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  timeEntries      TimeEntry[]
+  schedules        Schedule[]
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  INACTIVE
+  ON_LEAVE
+  TERMINATED
+}
+
+enum PayType {
+  HOURLY
+  SALARY
+  CONTRACT
+}
+
+model TimeEntry {
+  id            String      @id @default(cuid())
+  employeeId    String
+  employee      Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  workDate      DateTime    @db.Date
+  clockIn       DateTime
+  clockOut      DateTime?
+  breakMinutes  Int         @default(0)
+  totalHours    Float?
+  regularHours  Float?
+  overtimeHours Float?
+  projectCode   String?
+  taskCategory  String?
+  notes         String?
+  status        EntryStatus @default(DRAFT)
+  approvedBy    String?
+  approvedAt    DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+enum EntryStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+model Schedule {
+  id          String   @id @default(cuid())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  shiftDate   DateTime @db.Date
+  startTime   DateTime
+  endTime     DateTime
+  label       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model OvertimeConfig {
+  id                  String   @id @default(cuid())
+  dailyOvertimeHours  Float    @default(8.0)
+  weeklyOvertimeHours Float    @default(44.0)
+  payPeriodType       String   @default("biweekly")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
